@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Pokemons</title>
+        <link rel="stylesheet" href="/styles.css">
+    </head>
+    <body>
+        <%- include("./navigation/navbar.ejs") %>
+        <main>
+            <header>
+                <div>
+                    <h1>Pokemons</h1>
+                </div>
+                <div class="buttons">
+                    <a href="/pokemons/add">+ Add more pokemons</a>
+                </div> 
+            </header>
+            
+            <div class="data">
+                <% if (locals.types) {  %>
+                <% for (let i = 0; i < types.length; i++) {  %>
+                    <div>
+                        <fieldset class="pokemon">
+                            <legend class="pokemon-type <%= types[i].type.toLowerCase() %>">
+                                <%= types[i].type.toUpperCase()  %>
+                            </legend>
+                            
+                            <div class="pokemon-grid">
+                                <% const pokemons = types[i].pokemons %>
+                                <% for(let j = 0;j < pokemons.length; j++) {  %>
+                                    <div class="pokemon-card">
+                                        
+                                        <div class="pokemon-img">
+                                            <% if (images.length > 0) { %>
+                                                <img src=<%= images[i][j] %> />
+                                            <% } %>
+                                            
+                                        </div>
+                                        <%= pokemons[j] %>
+                                    </div>
+                                <% }  %>
+                            </div>
+                        </fieldset>
+                        
+                        
+                    </div>
+                <% }  %>
+            <% } else {  %>
+                <div>Got no pokemon to display!</div>
+            <% } %>
+           
+            </div>
+            
+        </main>
+        
+    </body>
+</html>

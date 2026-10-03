@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Poke-ventory</title>
+        <link rel="stylesheet" href="/styles.css">
+    </head>
+    <body>
+        <%- include("./navigation/navbar.ejs") %>
+        <main>
+            <header>
+                <div>
+                    <h1>Trainers</h1>
+                </div>
+
+                <div class="buttons">
+                    <a href="/trainer">+ Add a trainer</a>
+                </div>
+            </header>
+
+            <div class="trainer-data">
+                <% if (locals.trainers) { %>
+                <% trainers.forEach(trainer => { %>
+                    <div class="trainer-card">
+                        <a href="/<%= trainer.id %>/pokemons">
+                            <div class="trainer-name">
+                                <%= trainer.name %>
+                            </div>
+                            <div class="trainer-tag">Trainer</div>
+                        </a>    
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div>
+                    No trainer data to display!
+                </div>
+            <% } %>
+            </div>
+            
+            
+        </main>
+        
+    </body>
+</html>
