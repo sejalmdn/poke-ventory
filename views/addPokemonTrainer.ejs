@@ -16,13 +16,19 @@
                 <form action = "/<%= trainer_id %>/pokemons" method="POST">
                     <div>
                         <label for="pokemon">Select Pokemon: </label>
-                    <select id="pokemon" name="pokemon_id">
-                            <option value="">--choose a pokemon--</option>
-                        <% pokemons.forEach(pokemon => { %>
-                            <option value="<%= pokemon.id %>"><%= pokemon.name %></option>
-                        <% }) %>
-                    </select>
+                        <select id="pokemon" name="pokemon_id">
+                                <option value="">--choose a pokemon--</option>
+                            <% pokemons.forEach(pokemon => { %>
+                                <option value="<%= pokemon.id %>"><%= pokemon.name %></option>
+                            <% }) %>
+                        </select>
                     </div>
+                    <% if (locals.errors && errors.pokemon_id) { %>
+                        <div  class="errors">
+                            <div class="error-symbol">!</div>
+                            <%= errors.pokemon_id.msg %>
+                        </div>
+                    <% } %>
                     <div>
                         <button class="buttons" type="submit">Submit</button>
                     </div>

@@ -2,10 +2,10 @@ const db = require("../db/queries");
 const pokemonImagesController = require("./pokemonImagesController");
 const {body, validationResult, matchedData} = require("express-validator");
 
-const alphaErr = "must only contain letters and first name, middle last should be separated by space!";
-const lengthErr ="must be between 1 and 20 character!";
-const nameErr = "already exists!";
-const selectErr = "At least one type has to be selected!";
+const alphaErr = "must only contain letters and first name, middle last should be separated by space.";
+const lengthErr ="must be between 1 and 20 character.";
+const nameErr = "already exists.";
+const selectErr = "At least one type has to be selected.";
 
 const validatePokemon = [
     body("name").trim()
@@ -54,10 +54,10 @@ async function addPokemonGet(req, res) {
 const addPokemon = [
     validatePokemon, async (req, res) => {
         const errors = validationResult(req);
+        const types = await db.getAllTypes();
         if (!errors.isEmpty()) {
             //to change
-            console.log(errors);
-            return res.status(500).send("Validation check failed!");
+            return res.render("addPokemon", {types: types, errors: errors.mapped()});
         }
         try {
             let {name, types} = matchedData(req);

@@ -214,3 +214,20 @@ form {
 input {
     border: 1px solid #e5e7eb;
 }
+
+.errors {
+    border: 1px solid#dc2626;
+    font-size: small;
+    display: flex;
+    margin: 5px;
+    width: fit-content;
+    padding: 2px;
+}
+
+.error-symbol {
+    width: 15px;
+    background-color:#dc2626;
+    color: white;
+    margin-right: 5px;
+    text-align: center;
+}

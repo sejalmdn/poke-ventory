@@ -3,16 +3,16 @@ const db =  require("../db/queries");
 const pokemonImagesController = require("./pokemonImagesController"); 
 const {body, validationResult, matchedData} = require("express-validator");
 
-const alphaErr = "must only contain letters and first name, middle last should be separated by space!";
-const lengthErr ="must be between 1 and 20 character!";
-const nameErr = "already exists!";
-const selectErr = "must be selected!"
-const pokemonErr = "already has been added!"
+const alphaErr = "must only contain letters and first name, middle last should be separated by space.";
+const lengthErr ="must be between 1 and 20 character.";
+const nameErr = "already exists.";
+const selectErr = "must be selected."
+const pokemonErr = "already has been added."
 
 const validateTrainer = [
     body("name").trim()
         .custom( name => {
-            const res = /^[a-z]+\s[a-z]+$/i.test(name);
+            const res = /^[a-z]+\s*[a-z]+$/i.test(name);
             if (!res) {
                 throw new Error(`Name ${alphaErr}`);
             }
@@ -57,9 +57,8 @@ const addTrainer = [
     validateTrainer, async (req, res) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
-            console.log(errors);
             //to change
-            return res.status(400).send("Validation check failed");
+            return res.render("addTrainer", {errors: errors.mapped()});
         }
 
         try {
@@ -83,6 +82,9 @@ async function getTrainer(req, res) {
     const {trainer_id} = req.params;
     try {
         const row = await db.getTrainerById({trainer_id});
+        if (row.length === 0) {
+            return res.status(404).send(`Trainer with trainer id ${trainer_id} does not exist!`);
+        }
         const name = row[0].name;
         const rows = await db.getPokemonsByTrainer({trainer_id});
         const pokemons = rows.map(row => row.name);
@@ -95,13 +97,22 @@ async function getTrainer(req, res) {
     }
 }
 
+async function getTrainerNameAndPokemons(trainer_id) {
+    const row = await db.getTrainerById({trainer_id});
+    if (row.length === 0) return null;
+    const name = row[0].name;
+    const pokemons = await db.getAllPokemonsByName();
+    return {name: name, pokemons: pokemons};
+}
+
 async function addPokemonsByTrainerGet(req, res) {
     try {
         const {trainer_id}= req.params;
-        const row = await db.getTrainerById({trainer_id});
-        const name = row[0].name;
-        const pokemons = await db.getAllPokemonsByName();
-        res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: pokemons, name: name});
+        const data = await getTrainerNameAndPokemons(trainer_id);
+        if (!data) {
+            return res.status(404).send(`Trainer with trainer id ${trainer_id} does not exist!`);
+        }
+        res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: data.pokemons, name: data.name});
     }
     catch(err) {
         return res.status(500).send("Internal server error!");
@@ -110,15 +121,15 @@ async function addPokemonsByTrainerGet(req, res) {
 
 const addPokemonsByTrainer = [
     validatePokemon, async (req, res) => {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            console.log(errors);
-            //to change
-            return res.status(400).send("Validation check failed");
-        }
         const {trainer_id} = req.params;
+        const data = await getTrainerNameAndPokemons(trainer_id);
         const {pokemon_id} = matchedData(req);
-        console.log(trainer_id, pokemon_id);
+        const errors = validationResult(req);
+        console.log(errors);
+        if (!errors.isEmpty()) {
+            return res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: data.pokemons, name: data.name, errors: errors.mapped()});
+        }
+        
         try {
             await db.addPokemonsByTrainer({trainer_id, pokemon_id});
         }

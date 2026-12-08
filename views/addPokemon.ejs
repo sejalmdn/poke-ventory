@@ -14,6 +14,12 @@
             <form action="/pokemons" method="POST">
                 <label for="name">Pokemon's name:</label>
                 <input id="name" type="text" name="name" required>
+                <% if (locals.errors && errors.name) { %>
+                    <div class="errors">
+                        <div class="error-symbol">!</div>
+                        <%= errors.name.msg %>
+                    </div>
+                <% } %>
                 <fieldset>
                     <legend>Select pokemon's type:</legend>
                     <div class="pokemon-options">
@@ -26,6 +32,12 @@
                             </div>
                         <% }) %>
                     </div>
+                    <% if (locals.errors && errors.types) { %>
+                        <div class="errors">
+                            <div class="error-symbol">!</div>
+                            <%= errors.types.msg %>
+                        </div>
+                    <% } %>
                 </fieldset>
                 <button class="buttons" type="sumit">Submit</button>
             </form>
