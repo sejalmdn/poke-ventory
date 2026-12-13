@@ -36,7 +36,7 @@ async function getAllPokemonsByGroup(req, res) {
         })
 
         const images = await Promise.all(promises);
-        res.render("pokemons", {types: types, images: images});
+        return res.status(200).json({ types: types });
     }
     catch (err) {
         console.log(err);
@@ -47,7 +47,7 @@ async function getAllPokemonsByGroup(req, res) {
 
 async function addPokemonGet(req, res) {
     const types = await db.getAllTypes();
-    res.render("addPokemon", {types: types});
+    res.status(200).json({ types: types });
 }
 
 
@@ -55,10 +55,10 @@ const addPokemon = [
     validatePokemon, async (req, res) => {
         const errors = validationResult(req);
         const types = await db.getAllTypes();
-        if (!errors.isEmpty()) {
-            //to change
-            return res.render("addPokemon", {types: types, errors: errors.mapped()});
-        }
+        // if (!errors.isEmpty()) {
+        //     //to change
+        //     return res.render("addPokemon", {types: types, errors: errors.mapped()});
+        // }
         try {
             let {name, types} = matchedData(req);
             if (!Array.isArray(types)) {
@@ -68,9 +68,9 @@ const addPokemon = [
         }
         catch(err) {
             console.log(err);
-            return res.status(500).send("Internal server error!");
+            return res.status(500).json({ message: "Internal server error!" });
         }
-        res.redirect("/pokemons");
+        res.status(201).json({ message: "Successful addition"});
     }
 ]
 

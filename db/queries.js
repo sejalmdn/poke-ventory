@@ -41,7 +41,7 @@ async function addPokemonsByTrainer({trainer_id, pokemon_id}) {
 //pokemon queries
 async function getAllPokemonsByName() {
     const { rows } = await pool.query(`
-        SELECT pokemons.id AS id, LOWER(name) AS name, array_agg(type) AS pokemons 
+        SELECT pokemons.id AS id, LOWER(name) AS name, array_agg(type) AS types 
         FROM pokemons 
         INNER JOIN pokemon_type on pokemons.id = pokemon_type.pokemon_id
         INNER JOIN types on types.id = pokemon_type.type_id 

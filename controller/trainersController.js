@@ -44,11 +44,11 @@ const validatePokemon = [
 async function getAllTrainers(req, res) {
     try {
         const trainers = await db.getAllTrainers();
-        res.render("index", {trainers: trainers});
+        return res.status(200).json({ data: trainers });
     }
     catch (err) {
         console.log(err);
-        return res.status(500).send("Internal server error!");
+        return res.status(500).json({ message: "Internal Server Error."});
     }
     
 }
@@ -56,10 +56,10 @@ async function getAllTrainers(req, res) {
 const addTrainer = [
     validateTrainer, async (req, res) => {
         const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            //to change
-            return res.render("addTrainer", {errors: errors.mapped()});
-        }
+        // if (!errors.isEmpty()) {
+        //     //to change
+        //     return res.render("addTrainer", {errors: errors.mapped()});
+        // }
 
         try {
             const {name} = matchedData(req);
@@ -67,10 +67,10 @@ const addTrainer = [
         }
         catch (err) {
             console.log("Error while posting trainer data: ",err);
-            return res.status(500).send("Internal server error!");
+            return res.status(500).json({message: "Internal server error!"});
         }
 
-        res.redirect("/");
+        return res.status(201).json({ message: "Trainer successfully added!" });
     }
 ];
 
@@ -79,7 +79,7 @@ async function addTrainerGet(req, res) {
 }
 
 async function getTrainer(req, res) {
-    const {trainer_id} = req.params;
+    const trainer_id = parseInt(req.params.trainer_id);
     try {
         const row = await db.getTrainerById({trainer_id});
         if (row.length === 0) {
@@ -89,7 +89,7 @@ async function getTrainer(req, res) {
         const rows = await db.getPokemonsByTrainer({trainer_id});
         const pokemons = rows.map(row => row.name);
         const images = await pokemonImagesController.getPokemonImages(pokemons);
-        res.render("trainer", {trainer_id: trainer_id, name: name, pokemons: pokemons, images: images})
+        return res.status(200).json({ name: name, pokemons: pokemons });
     }
     catch (err) {
         console.log(`Error while fetching ${trainer_id} data: ${err}`);
@@ -107,37 +107,40 @@ async function getTrainerNameAndPokemons(trainer_id) {
 
 async function addPokemonsByTrainerGet(req, res) {
     try {
-        const {trainer_id}= req.params;
-        const data = await getTrainerNameAndPokemons(trainer_id);
+        const trainer_id = parseInt(req.params.trainer_id);
+        
+        const data = await getTrainerNameAndPokemons(trainer_id); //return {name: '', pokemons: [{id: int, name: '', types:[]},..]}
         if (!data) {
             return res.status(404).send(`Trainer with trainer id ${trainer_id} does not exist!`);
         }
-        res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: data.pokemons, name: data.name});
+        return res.status(200).json({data: data});
     }
     catch(err) {
+        console.log(err);
         return res.status(500).send("Internal server error!");
     }
 }
 
 const addPokemonsByTrainer = [
     validatePokemon, async (req, res) => {
-        const {trainer_id} = req.params;
+        console.log(req.body);
+        const trainer_id = parseInt(req.params.trainer_id);;
         const data = await getTrainerNameAndPokemons(trainer_id);
         const {pokemon_id} = matchedData(req);
         const errors = validationResult(req);
-        console.log(errors);
-        if (!errors.isEmpty()) {
-            return res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: data.pokemons, name: data.name, errors: errors.mapped()});
-        }
+        // console.log(errors);
+        // if (!errors.isEmpty()) {
+        //     return res.render("addPokemonTrainer", {trainer_id: trainer_id, pokemons: data.pokemons, name: data.name, errors: errors.mapped()});
+        // }
         
         try {
             await db.addPokemonsByTrainer({trainer_id, pokemon_id});
         }
         catch (err) {
             console.log(`Error while posting pokemon data for a trainer: ${err}`);
-            return res.status(500).send("Internal Server Error!");
+            return res.status(500).json({ message: "Internal Server Error!" });
         }
-        res.redirect(`/${trainer_id}/pokemons`);
+        res.status(201).json({ message: "Pokemon successfully added!" });
     }
 ];
 
